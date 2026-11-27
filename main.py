@@ -98,11 +98,11 @@ async def on_ready():
     await bot.tree.sync()
     print(f"LOGIN {bot.user} - PG STORE AKTIF!")
 
-# ============ SETUP STRUKTUR BARU ============
-@bot.tree.command(name="setup", description="Setup Full PG STORE - Struktur Baru")
+# ============ SETUP - UDAH DI FIX DEFER + NAMA AMAN ============
+@bot.tree.command(name="setup", description="Setup Full PG STORE")
 @app_commands.checks.has_permissions(administrator=True)
 async def setup(interaction: discord.Interaction):
-    await interaction.response.send_message("⏳ Lagi setup struktur baru...", ephemeral=True)
+    await interaction.response.defer(ephemeral=True)
     guild = interaction.guild
     created = {}
     for name, color, perm in ROLES:
@@ -139,36 +139,35 @@ async def setup(interaction: discord.Interaction):
     all_read = {guild.default_role: discord.PermissionOverwrite(read_messages=True, send_messages=False)}
     staff_only = {guild.default_role: discord.PermissionOverwrite(read_messages=False), staff_role: discord.PermissionOverwrite(read_messages=True, send_messages=True), admin_role: discord.PermissionOverwrite(read_messages=True, send_messages=True)}
     admin_only = {guild.default_role: discord.PermissionOverwrite(read_messages=False), admin_role: discord.PermissionOverwrite(read_messages=True, send_messages=True)}
-    cat1 = await buat_kategori("⊱ ────── { ENTRANCE } ────── ⊰")
-    await buat_text(cat1, "⤷゛✅ˎˊ˗゛verifikasi", all_read)
-    await buat_text(cat1, "⤷゛🎙️ˎˊ˗゛welcome", all_read)
-    await buat_text(cat1, "⤷゛📚ˎˊ˗゛rules", all_read)
-    await buat_text(cat1, "⤷゛📣ˎˊ˗゛announcement", all_read)
-    await buat_text(cat1, "⤷゛🛫ˎˊ˗゛goodbye", all_read)
-    cat2 = await buat_kategori("⊱ ────── { PG STORE AREA } ────── ⊰")
-    await buat_text(cat2, "⤷゛💸ˎˊ˗゛list-harga", member_only)
-    await buat_text(cat2, "⤷゛💳ˎˊ˗゛pembayaran-pay", member_only)
-    await buat_text(cat2, "⤷゛⭐ˎˊ˗゛testimoni", member_only)
-    await buat_text(cat2, "⤷゛🌟ˎˊ˗゛vouch", member_only)
-    cat3 = await buat_kategori("⊱ ────── { ORDER AREA } ────── ⊰")
-    await buat_text(cat3, "⤷゛🎫ˎˊ˗゛ticket", member_only)
-    await buat_text(cat3, "⤷゛📝ˎˊ˗゛log-order", member_only)
-    await buat_text(cat3, "⤷゛🎫ˎˊ˗゛beli-disini", member_only)
-    cat4 = await buat_kategori("⊱ ────── { GENERAL AREA } ────── ⊰")
-    await buat_text(cat4, "⤷゛💬ˎˊ˗゛chatroom", member_only)
-    await buat_text(cat4, "⤷゛🤖ˎˊ˗゛play-bot", member_only)
-    await buat_text(cat4, "⤷゛🐱ˎˊ˗゛owo-bot", member_only)
-    await buat_text(cat4, "⤷゛🎰ˎˊ˗゛casino-bot", member_only)
-    cat5 = await buat_kategori("⊱ ────── { STAFF AREA } ────── ⊰")
-    await buat_text(cat5, "⤷゛🔒ˎˊ˗゛staff-chat", staff_only)
-    await buat_text(cat5, "⤷゛⚙️ˎˊ˗゛admin-harga", admin_only)
-    await buat_text(cat5, "⤷゛⚙️ˎˊ˗゛admin-pay", admin_only)
-    cat6 = await buat_kategori("⊱ ────── { VOICE AREA } ────── ⊰")
-    await buat_voice(cat6, "⤷゛🎧ˎˊ˗゛ngobrol-santai", member_only)
-    await buat_voice(cat6, "⤷゛🎮ˎˊ˗゛mabar", member_only)
+    cat1 = await buat_kategori("⊱ ENTRANCE ⊰")
+    await buat_text(cat1, "✅┃verifikasi", all_read)
+    await buat_text(cat1, "🎙️┃welcome", all_read)
+    await buat_text(cat1, "📚┃rules", all_read)
+    await buat_text(cat1, "📣┃announcement", all_read)
+    await buat_text(cat1, "🛫┃goodbye", all_read)
+    cat2 = await buat_kategori("⊱ PG STORE AREA ⊰")
+    await buat_text(cat2, "💸┃list-harga", member_only)
+    await buat_text(cat2, "💳┃pembayaran-pay", member_only)
+    await buat_text(cat2, "⭐┃testimoni", member_only)
+    await buat_text(cat2, "🌟┃vouch", member_only)
+    cat3 = await buat_kategori("⊱ ORDER AREA ⊰")
+    await buat_text(cat3, "🎫┃ticket", member_only)
+    await buat_text(cat3, "📝┃log-order", member_only)
+    await buat_text(cat3, "🎫┃beli-disini", member_only)
+    cat4 = await buat_kategori("⊱ GENERAL AREA ⊰")
+    await buat_text(cat4, "💬┃chatroom", member_only)
+    await buat_text(cat4, "🤖┃play-bot", member_only)
+    await buat_text(cat4, "🐱┃owo-bot", member_only)
+    await buat_text(cat4, "🎰┃casino-bot", member_only)
+    cat5 = await buat_kategori("⊱ STAFF AREA ⊰")
+    await buat_text(cat5, "🔒┃staff-chat", staff_only)
+    await buat_text(cat5, "⚙️┃admin-harga", admin_only)
+    await buat_text(cat5, "⚙️┃admin-pay", admin_only)
+    cat6 = await buat_kategori("⊱ VOICE AREA ⊰")
+    await buat_voice(cat6, "🎧┃ngobrol-santai", member_only)
+    await buat_voice(cat6, "🎮┃mabar", member_only)
     await interaction.followup.send("✅ SETUP BARU BERHASIL! 6 Kategori + 19 Channel udah jadi!", ephemeral=True)
 
-# ============ HITUNG ============
 @bot.tree.command(name="hitung", description="Hitung harga robux berapa pun!")
 @app_commands.describe(jenis="visend / vilog", jumlah="Jumlah Robux, misal 250")
 async def hitung(interaction: discord.Interaction, jenis: str, jumlah: int):
@@ -184,7 +183,6 @@ async def hitung(interaction: discord.Interaction, jenis: str, jumlah: int):
     embed = discord.Embed(title="🧮 HITUNG HARGA PG STORE", description=f"**Jenis:** {jenis.upper()}\n**Jumlah:** {jumlah} Robux\n**Rate:** Rp {rates[jenis]} / Robux\n\n**Total:** {format_rupiah(harga)}\n\nKlik 🎫 di #beli-disini buat order!", color=MERAH)
     await interaction.response.send_message(embed=embed)
 
-# ============ VERIFY ============
 class VerifyView(discord.ui.View):
     def __init__(self): super().__init__(timeout=None)
     @discord.ui.button(label="✅ VERIFIKASI", style=discord.ButtonStyle.danger, custom_id="verify_pg")
@@ -195,7 +193,6 @@ class VerifyView(discord.ui.View):
         await interaction.user.add_roles(role)
         await interaction.response.send_message("✅ VERIFIKASI BERHASIL!", ephemeral=True)
 
-# ============ VOUCH VIA DM ============
 class KomentarDMModal(discord.ui.Modal, title="💬 Komentar Vouch"):
     def __init__(self, rating, buyer_id, nominal, paket, seller_name):
         super().__init__()
@@ -270,7 +267,6 @@ class SelesaiOrderView(discord.ui.View):
         await asyncio.sleep(3)
         await interaction.channel.delete()
 
-# ============ TICKET ============
 class OrderModal(discord.ui.Modal, title="🎫 ORDER ROBUX"):
     jenis = discord.ui.TextInput(label="Jenis (visend / vilog)", placeholder="visend", max_length=10)
     jumlah = discord.ui.TextInput(label="Jumlah Robux (bebas!)", placeholder="250", max_length=10)
@@ -299,7 +295,6 @@ class TicketView(discord.ui.View):
     async def ticket(self, interaction: discord.Interaction, button: discord.ui.Button):
         await interaction.response.send_modal(OrderModal())
 
-# ============ ADMIN HARGA ============
 class UbahRateModal(discord.ui.Modal, title="✏️ UBAH RATE"):
     jenis = discord.ui.TextInput(label="Jenis (visend / vilog)", placeholder="visend", max_length=10)
     rate = discord.ui.TextInput(label="Rate baru (angka aja)", placeholder="145", max_length=10)
