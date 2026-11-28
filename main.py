@@ -2,6 +2,7 @@ import discord
 import os
 import json
 import asyncio
+from datetime import datetime
 from discord.ext import commands
 from discord import app_commands
 
@@ -21,8 +22,8 @@ PAY_FILE = "pay.json"
 VOUCH_FILE = "vouch.json"
 TICKET_CHANNEL_ID = 1576024560724217946
 ORDER_CHANNEL_ID = 1576024677363748956
+TICKET_CATEGORY_ID = 1576023298041585815
 
-# ===== POSTER BARU =====
 BANNER_URL = "https://raw.githubusercontent.com/storepg961-netizen/pgstore-bot/main/f806788a-bc0f-92a7-6d76-91c71cf69f53.jpeg"
 
 async def safe_create(coro_func, nama="channel", retries=3):
@@ -156,30 +157,24 @@ def buat_embed_pay():
     embed.set_footer(text="PG STORE  •  QRIS ONLY")
     return embed
 
-def buat_embed_vouch(ticket_id, nominal, seller, buyer, handled, paket, rating=0, komentar="Belum ada rating"):
+# ===== VOUCH - GARIS SAMPING MERAH + FOTO BUYER =====
+def buat_embed_vouch(ticket_id, nominal, seller, buyer, handled, paket, rating=0, komentar="Belum ada rating", buyer_avatar=None, buyer_name=None):
     stars = "⭐" * rating if rating > 0 else "— Belum dirating —"
+    tanggal = datetime.now().strftime("%d %b %Y").upper()
     desc = (
-        "━━━━━━━━━━━━━━━━━━━━━━\n"
-        f"  **VOUCH  #{ticket_id}  —  BERHASIL**\n"
-        "━━━━━━━━━━━━━━━━━━━━━━\n\n"
-        "**Nominal**\n"
-        f">  {format_rupiah(nominal)}\n\n"
-        "**Paket**\n"
-        f">  {paket}\n\n"
-        "**Buyer**\n"
-        f">  {buyer}\n\n"
-        "**Seller**\n"
-        f">  {seller}\n\n"
-        "**Handled by**\n"
-        f">  {handled}\n\n"
-        "━━━━━━━━━━━━━━━━━━━━━━\n"
-        "**Rating**\n"
-        f">  {stars}\n\n"
-        "**Komentar**\n"
-        f">  _{komentar}_\n"
-        "━━━━━━━━━━━━━━━━━━━━━━"
+        f"👤 **Pembeli:**\n{buyer}\n\n"
+        f"📦 **Produk:**\n{paket} - {format_rupiah(nominal)}\n\n"
+        f"⭐ **Rating:**\n{stars} ({rating}/5)\n\n"
+        f"📅 **Tanggal:**\n{tanggal}\n\n"
+        f"💬 **Ulasan & Review:**\n\"{komentar}\""
     )
-    embed = discord.Embed(title="⭐  VOUCH RECEIVED  •  PG STORE", description=desc, color=EMAS)
+    # INI YANG MERAH! color=MERAH = GARIS SAMPING KIRI JADI MERAH
+    embed = discord.Embed(title="⭐  TESTIMONI PEMBELI — PG STORE", description=desc, color=MERAH)
+    if buyer_avatar:
+        embed.set_thumbnail(url=buyer_avatar)
+        embed.set_author(name=buyer_name or "Pembeli PG STORE", icon_url=buyer_avatar)
+    else:
+        embed.set_thumbnail(url=BANNER_URL)
     embed.set_footer(text=f"PG STORE  •  Vouch #{ticket_id}  •  Terima Kasih Sudah Order!")
     return embed
 
@@ -372,7 +367,7 @@ class KomentarDMModal(discord.ui.Modal, title="💬 Komentar Vouch"):
         self.nominal = nominal
         self.paket = paket
         self.seller_name = seller_name
-    komentar = discord.ui.TextInput(label="Komentar kamu", placeholder="Mantap 💗, Fast respon!", max_length=100)
+    komentar = discord.ui.TextInput(label="Komentar kamu", placeholder="Cepat dan amanah!", max_length=100)
     async def on_submit(self, interaction: discord.Interaction):
         try:
             ch = None
@@ -384,7 +379,10 @@ class KomentarDMModal(discord.ui.Modal, title="💬 Komentar Vouch"):
             save_vouch(v)
             ticket_id = v["count"]
             buyer = f"<@{self.buyer_id}>"
-            embed = buat_embed_vouch(ticket_id, self.nominal, self.seller_name, buyer, self.seller_name, self.paket, self.rating_val, self.komentar.value)
+            buyer_user = interaction.client.get_user(self.buyer_id) or interaction.user
+            buyer_avatar = buyer_user.display_avatar.url if buyer_user else None
+            buyer_name = buyer_user.display_name if buyer_user else "Pembeli"
+            embed = buat_embed_vouch(ticket_id, self.nominal, self.seller_name, buyer, self.seller_name, self.paket, self.rating_val, self.komentar.value, buyer_avatar=buyer_avatar, buyer_name=buyer_name)
             if ch:
                 await ch.send(embed=embed)
             await interaction.response.send_message(f"✅ Makasih udah vouch! ⭐ {self.rating_val}\nVouch kamu udah ke-post di #vouch!", ephemeral=True)
@@ -414,14 +412,12 @@ class RatingDMView(discord.ui.View):
     async def s5(self, interaction: discord.Interaction, button: discord.ui.Button):
         await interaction.response.send_modal(KomentarDMModal(5, self.buyer_id, self.nominal, self.paket, self.seller_name))
 
-# ===== BARU: 3 TOMBOL DI DALAM TICKET - PROSES / DONE / CLOSE =====
 class SelesaiOrderView(discord.ui.View):
     def __init__(self, buyer_id, nominal, paket):
         super().__init__(timeout=None)
         self.buyer_id = buyer_id
         self.nominal = nominal
         self.paket = paket
-
     @discord.ui.button(label="🔄  PROSES", style=discord.ButtonStyle.primary, custom_id="ticket_proses")
     async def proses(self, interaction: discord.Interaction, button: discord.ui.Button):
         try:
@@ -433,7 +429,6 @@ class SelesaiOrderView(discord.ui.View):
             await interaction.response.send_message(embed=embed)
         except Exception as e:
             print(f"proses error: {e}")
-
     @discord.ui.button(label="✅  DONE", style=discord.ButtonStyle.success, custom_id="ticket_done")
     async def selesai(self, interaction: discord.Interaction, button: discord.ui.Button):
         try:
@@ -466,7 +461,6 @@ class SelesaiOrderView(discord.ui.View):
                 await interaction.response.send_message("❌ DM buyer ke-lock! Suruh dia buka DM dulu!", ephemeral=True)
         except Exception as e:
             print(f"selesai error: {e}")
-
     @discord.ui.button(label="🔒  CLOSE", style=discord.ButtonStyle.secondary, custom_id="close_ticket_pg2")
     async def close(self, interaction: discord.Interaction, button: discord.ui.Button):
         try:
@@ -488,7 +482,8 @@ class OrderVisendModal(discord.ui.Modal, title="📦 ORDER VISEND"):
             qris_link = pay.get("qris", "")
             guild = interaction.guild
             overwrites = {guild.default_role: discord.PermissionOverwrite(read_messages=False), interaction.user: discord.PermissionOverwrite(read_messages=True, send_messages=True), guild.me: discord.PermissionOverwrite(read_messages=True, send_messages=True)}
-            ch = await safe_create(lambda: guild.create_text_channel(f"📦┃visend-{interaction.user.name}", overwrites=overwrites), nama="ticket")
+            kategori = guild.get_channel(TICKET_CATEGORY_ID)
+            ch = await safe_create(lambda: guild.create_text_channel(f"📦┃visend-{interaction.user.name}", category=kategori, overwrites=overwrites), nama="ticket")
             if not ch:
                 await interaction.response.send_message("❌ Discord lagi error 500, coba order lagi 10 detik!", ephemeral=True); return
             desc = (
@@ -510,7 +505,6 @@ class OrderVisendModal(discord.ui.Modal, title="📦 ORDER VISEND"):
                 "━━━━━━━━━━━━━━━━━━━━━━"
             )
             embed = discord.Embed(title="📦  TICKET VISEND  •  PG STORE", description=desc, color=MERAH)
-            # QR LANGSUNG DI DALAM TICKET!
             if qris_link and qris_link.startswith("http"):
                 embed.set_image(url=qris_link)
             embed.set_footer(text="PG STORE  •  Jangan Tutup Ticket Sebelum Order Selesai")
@@ -541,7 +535,8 @@ class OrderVilogModal(discord.ui.Modal, title="📦 ORDER VILOG"):
             qris_link = pay.get("qris", "")
             guild = interaction.guild
             overwrites = {guild.default_role: discord.PermissionOverwrite(read_messages=False), interaction.user: discord.PermissionOverwrite(read_messages=True, send_messages=True), guild.me: discord.PermissionOverwrite(read_messages=True, send_messages=True)}
-            ch = await safe_create(lambda: guild.create_text_channel(f"📦┃vilog-{interaction.user.name}", overwrites=overwrites), nama="ticket")
+            kategori = guild.get_channel(TICKET_CATEGORY_ID)
+            ch = await safe_create(lambda: guild.create_text_channel(f"📦┃vilog-{interaction.user.name}", category=kategori, overwrites=overwrites), nama="ticket")
             if not ch:
                 await interaction.response.send_message("❌ Discord lagi error 500, coba order lagi 10 detik!", ephemeral=True); return
             desc = (
