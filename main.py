@@ -22,7 +22,7 @@ VOUCH_FILE = "vouch.json"
 TICKET_CHANNEL_ID = 1576024560724217946
 ORDER_CHANNEL_ID = 1576024677363748956
 
-# ===== POSTER BARU + QR GLOOO =====
+# ===== POSTER BARU =====
 BANNER_URL = "https://raw.githubusercontent.com/storepg961-netizen/pgstore-bot/main/f806788a-bc0f-92a7-6d76-91c71cf69f53.jpeg"
 
 async def safe_create(coro_func, nama="channel", retries=3):
@@ -414,13 +414,27 @@ class RatingDMView(discord.ui.View):
     async def s5(self, interaction: discord.Interaction, button: discord.ui.Button):
         await interaction.response.send_modal(KomentarDMModal(5, self.buyer_id, self.nominal, self.paket, self.seller_name))
 
+# ===== BARU: 3 TOMBOL DI DALAM TICKET - PROSES / DONE / CLOSE =====
 class SelesaiOrderView(discord.ui.View):
     def __init__(self, buyer_id, nominal, paket):
         super().__init__(timeout=None)
         self.buyer_id = buyer_id
         self.nominal = nominal
         self.paket = paket
-    @discord.ui.button(label="✅  SELESAI & KIRIM VOUCH KE DM", style=discord.ButtonStyle.success, custom_id="selesai_vouch")
+
+    @discord.ui.button(label="🔄  PROSES", style=discord.ButtonStyle.primary, custom_id="ticket_proses")
+    async def proses(self, interaction: discord.Interaction, button: discord.ui.Button):
+        try:
+            if not interaction.user.guild_permissions.administrator:
+                await interaction.response.send_message("❌ Cuma Admin yang bisa!", ephemeral=True); return
+            buyer = interaction.guild.get_member(self.buyer_id)
+            mention = buyer.mention if buyer else "Buyer"
+            embed = discord.Embed(title="🔄  ORDER SEDANG DIPROSES  •  PG STORE", description=f"Halo {mention}!\n\nOrder kamu **{self.paket}** sedang diproses sama admin {interaction.user.mention} ya!\n\nMohon tunggu sebentar, jangan tutup ticket ini 🙏\n\n**Total:** {format_rupiah(self.nominal)}", color=EMAS)
+            await interaction.response.send_message(embed=embed)
+        except Exception as e:
+            print(f"proses error: {e}")
+
+    @discord.ui.button(label="✅  DONE", style=discord.ButtonStyle.success, custom_id="ticket_done")
     async def selesai(self, interaction: discord.Interaction, button: discord.ui.Button):
         try:
             if not interaction.user.guild_permissions.administrator:
@@ -445,14 +459,15 @@ class SelesaiOrderView(discord.ui.View):
                 )
                 embed_dm = discord.Embed(title="🎉  ORDER SELESAI  •  PG STORE", description=desc_dm, color=EMAS)
                 await buyer.send(embed=embed_dm, view=RatingDMView(self.buyer_id, self.nominal, self.paket, interaction.user.mention))
-                await interaction.response.send_message(f"✅ DM Vouch udah dikirim ke {buyer.mention}! Ticket auto ke-close 5 detik lagi...", ephemeral=True)
+                await interaction.response.send_message(f"✅ DONE! DM Vouch udah dikirim ke {buyer.mention}! Ticket auto ke-close 5 detik lagi...", ephemeral=True)
                 await asyncio.sleep(5)
                 await safe_delete(interaction.channel)
             except:
                 await interaction.response.send_message("❌ DM buyer ke-lock! Suruh dia buka DM dulu!", ephemeral=True)
         except Exception as e:
             print(f"selesai error: {e}")
-    @discord.ui.button(label="🔒  CLOSE TICKET", style=discord.ButtonStyle.secondary, custom_id="close_ticket_pg2")
+
+    @discord.ui.button(label="🔒  CLOSE", style=discord.ButtonStyle.secondary, custom_id="close_ticket_pg2")
     async def close(self, interaction: discord.Interaction, button: discord.ui.Button):
         try:
             await interaction.response.send_message("🔒 Ticket ditutup dalam 3 detik...", ephemeral=True)
@@ -469,6 +484,8 @@ class OrderVisendModal(discord.ui.Modal, title="📦 ORDER VISEND"):
             jum = int(self.jumlah.value.strip())
             j = "visend"
             harga = hitung_harga(j, jum)
+            pay = load_pay()
+            qris_link = pay.get("qris", "")
             guild = interaction.guild
             overwrites = {guild.default_role: discord.PermissionOverwrite(read_messages=False), interaction.user: discord.PermissionOverwrite(read_messages=True, send_messages=True), guild.me: discord.PermissionOverwrite(read_messages=True, send_messages=True)}
             ch = await safe_create(lambda: guild.create_text_channel(f"📦┃visend-{interaction.user.name}", overwrites=overwrites), nama="ticket")
@@ -487,12 +504,15 @@ class OrderVisendModal(discord.ui.Modal, title="📦 ORDER VISEND"):
                 "**Total Bayar**\n"
                 f">  **{format_rupiah(harga)}**\n\n"
                 "━━━━━━━━━━━━━━━━━━━━━━\n"
-                "Silahkan scan QRIS di #pembayaran-pay,\n"
-                "lalu kirim bukti pembayaran disini.\n"
+                "📸 **SCAN QR DI BAWAH INI BUAT BAYAR**\n"
+                "Kirim bukti pembayaran disini.\n"
                 "Admin akan segera memproses order kamu.\n"
                 "━━━━━━━━━━━━━━━━━━━━━━"
             )
             embed = discord.Embed(title="📦  TICKET VISEND  •  PG STORE", description=desc, color=MERAH)
+            # QR LANGSUNG DI DALAM TICKET!
+            if qris_link and qris_link.startswith("http"):
+                embed.set_image(url=qris_link)
             embed.set_footer(text="PG STORE  •  Jangan Tutup Ticket Sebelum Order Selesai")
             await ch.send(embed=embed, view=SelesaiOrderView(interaction.user.id, harga, f"VISEND - {jum} Robux"))
             try:
@@ -517,6 +537,8 @@ class OrderVilogModal(discord.ui.Modal, title="📦 ORDER VILOG"):
             if jum < 500:
                 await interaction.response.send_message("❌ VILOG minimal 500 Robux!", ephemeral=True); return
             harga = hitung_harga(j, jum)
+            pay = load_pay()
+            qris_link = pay.get("qris", "")
             guild = interaction.guild
             overwrites = {guild.default_role: discord.PermissionOverwrite(read_messages=False), interaction.user: discord.PermissionOverwrite(read_messages=True, send_messages=True), guild.me: discord.PermissionOverwrite(read_messages=True, send_messages=True)}
             ch = await safe_create(lambda: guild.create_text_channel(f"📦┃vilog-{interaction.user.name}", overwrites=overwrites), nama="ticket")
@@ -533,12 +555,14 @@ class OrderVilogModal(discord.ui.Modal, title="📦 ORDER VILOG"):
                 "**Total Bayar**\n"
                 f">  **{format_rupiah(harga)}**\n\n"
                 "━━━━━━━━━━━━━━━━━━━━━━\n"
-                "Silahkan scan QRIS di #pembayaran-pay,\n"
-                "lalu kirim bukti pembayaran disini.\n"
+                "📸 **SCAN QR DI BAWAH INI BUAT BAYAR**\n"
+                "Kirim bukti pembayaran disini.\n"
                 "Admin akan segera memproses order kamu.\n"
                 "━━━━━━━━━━━━━━━━━━━━━━"
             )
             embed = discord.Embed(title="📦  TICKET VILOG  •  PG STORE", description=desc, color=MERAH)
+            if qris_link and qris_link.startswith("http"):
+                embed.set_image(url=qris_link)
             embed.set_footer(text="PG STORE  •  Jangan Tutup Ticket Sebelum Order Selesai")
             await ch.send(embed=embed, view=SelesaiOrderView(interaction.user.id, harga, f"VILOG - {jum} Robux"))
             await ch.send(
@@ -586,7 +610,6 @@ class TicketVilogView(discord.ui.View):
         try: await interaction.response.send_modal(OrderVilogModal())
         except Exception as e: print(f"vilog error: {e}")
 
-# ===== 1 PANEL 2 TOMBOL - ALA BUXBEE =====
 class TicketGabungView(discord.ui.View):
     def __init__(self): super().__init__(timeout=None)
     @discord.ui.button(label="🎫  ROBUX VISEND", style=discord.ButtonStyle.danger, custom_id="ticket_gabung_visend")
@@ -756,7 +779,6 @@ async def panel_verifikasi(interaction: discord.Interaction):
         await interaction.channel.send(embed=embed, view=VerifyView())
     except Exception as e: print(e)
 
-# ===== PANEL TICKET ALA BUXBEE - 1 PANEL 2 TOMBOL =====
 @bot.tree.command(name="panel_ticket", description="Kirim Panel Ticket Ala BuxBee - 1 Panel 2 Tombol")
 async def panel_ticket(interaction: discord.Interaction):
     if interaction.channel.id != TICKET_CHANNEL_ID:
@@ -777,7 +799,6 @@ async def panel_ticket(interaction: discord.Interaction):
         )
         embed = discord.Embed(title="🎫 PG STORE Ticket", description=desc, color=MERAH)
         embed.set_image(url=BANNER_URL)
-        # INI YANG DI BAWAH BANNER!
         embed.set_footer(text="Project by Mipi Store")
         await interaction.channel.send(embed=embed, view=TicketGabungView())
     except Exception as e: print(e)
