@@ -1,11 +1,11 @@
 import discord
-import os
+
 import json
 import asyncio
 from discord.ext import commands
 from discord import app_commands
 
-TOKEN = os.getenv("TOKEN")
+TOKEN = os.getenv("TOKEN"
 intents = discord.Intents.all()
 bot = commands.Bot(command_prefix="!", intents=intents)
 
