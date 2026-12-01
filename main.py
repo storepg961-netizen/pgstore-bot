@@ -23,7 +23,6 @@ HARGA_FILE = "harga.json"
 PAY_FILE = "pay.json"
 VOUCH_FILE = "vouch.json"
 STOCK_FILE = "stock.json"
-PROMO_FILE = "promo.json"
 LEADER_FILE = "leaderboard.json"
 TICKET_CHANNEL_ID = 1576024560724217946
 ORDER_CHANNEL_ID = 1576024677363748956
@@ -92,8 +91,6 @@ def save_vouch(data): save_json(VOUCH_FILE, data)
 # === SISTEM BARU MODERN ===
 def load_stock(): return load_json(STOCK_FILE, {"visend": 100000, "vilog": 50000})
 def save_stock(d): save_json(STOCK_FILE, d)
-def load_promo(): return load_json(PROMO_FILE, {"MIPI10": 10, "WELCOME20": 20})
-def save_promo(d): save_json(PROMO_FILE, d)
 def load_leader(): return load_json(LEADER_FILE, {})
 def save_leader(d): save_json(LEADER_FILE, d)
 def add_leader(user_id, nominal):
@@ -105,22 +102,11 @@ def format_rupiah(n):
     try: return f"Rp. {int(n):,}".replace(",", ".")
     except: return f"Rp. {n}"
 
-def hitung_harga(jenis, jumlah, kode_promo=None):
+def hitung_harga(jenis, jumlah):
     rates = load_harga()
     rate = rates.get(jenis.lower(), 145)
     total = jumlah * rate
-    if kode_promo:
-        promo = load_promo()
-        if kode_promo.upper() in promo:
-            total = int(total * (100 - promo[kode_promo.upper()]) / 100)
     return int(total)
-
-def hitung_diskon(jenis, jumlah, kode_promo=None):
-    if not kode_promo: return 0
-    rates = load_harga()
-    promo = load_promo()
-    if kode_promo.upper() not in promo: return 0
-    return int(jumlah * rates.get(jenis.lower(), 145) * promo[kode_promo.upper()] / 100)
 
 def progress_bar(persen):
     persen = max(0, min(100, persen))
@@ -145,8 +131,7 @@ def buat_embed_pricelist():
         f">  500 ─ {format_rupiah(500 * rates['vilog'])}  •  777 ─ {format_rupiah(777 * rates['vilog'])}\n"
         f">  1.000 ─ {format_rupiah(1000 * rates['vilog'])}  •  2.000 ─ {format_rupiah(2000 * rates['vilog'])}\n"
         f">  5.000 ─ {format_rupiah(5000 * rates['vilog'])}  •  10.000 ─ {format_rupiah(10000 * rates['vilog'])}\n\n"
-        "🎁 **PROMO AKTIF:** `MIPI10` = Diskon 10% • `WELCOME20` = Diskon 20%\n"
-        "🧮 Klik kalkulator di bawah! Bisa masukin kode promo langsung!"
+        "🧮 Klik kalkulator di bawah!"
     )
     embed = discord.Embed(title="📋  PRICELIST  •  PG STORE V2", description=desc, color=MERAH)
     embed.set_image(url=BANNER_URL)
@@ -254,13 +239,6 @@ async def set_stock(interaction: discord.Interaction, jenis: str, jumlah: int):
     s = load_stock(); s[jenis.lower()] = jumlah; save_stock(s)
     await interaction.response.send_message(f"✅ Stock **{jenis.upper()}** jadi **{jumlah:,} Robux**!", ephemeral=True)
 
-@bot.tree.command(name="add_promo", description="Bikin kode promo baru (Admin)")
-@app_commands.describe(kode="Contoh MIPI50", diskon="Diskon persen, contoh 50")
-@app_commands.checks.has_permissions(administrator=True)
-async def add_promo(interaction: discord.Interaction, kode: str, diskon: int):
-    p = load_promo(); p[kode.upper()] = diskon; save_promo(p)
-    await interaction.response.send_message(f"✅ Promo **{kode.upper()}** dibuat! Diskon **{diskon}%**!", ephemeral=True)
-
 @bot.tree.command(name="top_buyer", description="Liat Top Buyer PG STORE")
 async def top_buyer(interaction: discord.Interaction):
     leader = load_leader()
@@ -277,7 +255,7 @@ async def top_buyer(interaction: discord.Interaction):
 async def dashboard(interaction: discord.Interaction):
     stock = load_stock(); leader = load_leader(); v = load_vouch()
     total_omset = sum(leader.values())
-    desc = f"### 📊 DASHBOARD PG STORE V2\n> **Total Omset:** {format_rupiah(total_omset)}\n> **Total Vouch:** {v['count']} vouch\n> **Total Buyer:** {len(leader)} orang\n> **Stock VISEND:** {stock['visend']:,} Robux\n> **Stock VILOG:** {stock['vilog']:,} Robux\n> **Promo Aktif:** {', '.join(load_promo().keys())}"
+    desc = f"### 📊 DASHBOARD PG STORE V2\n> **Total Omset:** {format_rupiah(total_omset)}\n> **Total Vouch:** {v['count']} vouch\n> **Total Buyer:** {len(leader)} orang\n> **Stock VISEND:** {stock['visend']:,} Robux\n> **Stock VILOG:** {stock['vilog']:,} Robux"
     embed = discord.Embed(title="📊 DASHBOARD • PG STORE", description=desc, color=BIRU)
     embed.set_footer(text="PG STORE V2 • Project by Mipi Store")
     await interaction.response.send_message(embed=embed, ephemeral=True)
@@ -494,7 +472,6 @@ class SelesaiOrderView(discord.ui.View):
             if not buyer:
                 await interaction.response.send_message("❌ Buyer gak ketemu!", ephemeral=True); return
             try:
-                # === MODERN: KURANGIN STOCK + TAMBAH LEADERBOARD OTOMATIS ===
                 try:
                     jumlah_robux = int(''.join(filter(str.isdigit, self.paket.split('-')[-1]))) if '-' in self.paket else 0
                     jenis = "visend" if "VISEND" in self.paket.upper() else "vilog"
@@ -531,14 +508,11 @@ class OrderVisendModal(discord.ui.Modal, title="📦 ORDER VISEND"):
     username = discord.ui.TextInput(label="Username", placeholder="username_roblox_kamu", max_length=30)
     nickname = discord.ui.TextInput(label="Nickname", placeholder="nickname / display name roblox kamu", max_length=30)
     jumlah = discord.ui.TextInput(label="Order", placeholder="Mau order berapa Robux? Contoh: 250", max_length=10)
-    promo = discord.ui.TextInput(label="Kode Promo (opsional)", placeholder="MIPI10 / kosongin aja", required=False, max_length=20)
     async def on_submit(self, interaction: discord.Interaction):
         try:
             jum = int(self.jumlah.value.strip())
             j = "visend"
-            kode = self.promo.value.strip() if self.promo.value else None
-            harga = hitung_harga(j, jum, kode)
-            diskon = hitung_diskon(j, jum, kode)
+            harga = hitung_harga(j, jum)
             pay = load_pay()
             qris_link = pay.get("qris", "")
             guild = interaction.guild
@@ -547,8 +521,7 @@ class OrderVisendModal(discord.ui.Modal, title="📦 ORDER VISEND"):
             ch = await safe_create(lambda: guild.create_text_channel(f"📦┃visend-{interaction.user.name}", category=kategori, overwrites=overwrites), nama="ticket")
             if not ch:
                 await interaction.response.send_message("❌ Discord lagi error 500, coba order lagi 10 detik!", ephemeral=True); return
-            promo_teks = f"\n**Diskon ({kode.upper()})**\n>  -{format_rupiah(diskon)}\n" if diskon > 0 else ""
-            desc = ("━━━━━━━━━━━━━━━━━━━━━━\n" f"  **HALO {interaction.user.name.upper()}**\n" "━━━━━━━━━━━━━━━━━━━━━━\n\n" "**Username**\n" f">  {self.username.value}\n\n" "**Nickname**\n" f">  {self.nickname.value}\n\n" "**Order**\n" f">  📦 VISEND - {jum} Robux\n" f"{promo_teks}\n" "**Total Bayar**\n" f">  **{format_rupiah(harga)}**\n\n" "━━━━━━━━━━━━━━━━━━━━━━\n" "📸 **SCAN QR DI BAWAH INI BUAT BAYAR**\n" "Kirim bukti pembayaran disini.\n" "Admin akan segera memproses order kamu.\n" "━━━━━━━━━━━━━━━━━━━━━━")
+            desc = ("━━━━━━━━━━━━━━━━━━━━━━\n" f"  **HALO {interaction.user.name.upper()}**\n" "━━━━━━━━━━━━━━━━━━━━━━\n\n" "**Username**\n" f">  {self.username.value}\n\n" "**Nickname**\n" f">  {self.nickname.value}\n\n" "**Order**\n" f">  📦 VISEND - {jum} Robux\n\n" "**Total Bayar**\n" f">  **{format_rupiah(harga)}**\n\n" "━━━━━━━━━━━━━━━━━━━━━━\n" "📸 **SCAN QR DI BAWAH INI BUAT BAYAR**\n" "Kirim bukti pembayaran disini.\n" "Admin akan segera memproses order kamu.\n" "━━━━━━━━━━━━━━━━━━━━━━")
             embed = discord.Embed(title="📦  TICKET VISEND  •  PG STORE V2", description=desc, color=MERAH)
             if qris_link and qris_link.startswith("http"):
                 embed.set_image(url=qris_link)
@@ -569,16 +542,13 @@ class OrderVisendModal(discord.ui.Modal, title="📦 ORDER VISEND"):
 class OrderVilogModal(discord.ui.Modal, title="📦 ORDER VILOG"):
     username = discord.ui.TextInput(label="Username", placeholder="username_roblox_kamu", max_length=30)
     jumlah = discord.ui.TextInput(label="Order", placeholder="Mau order berapa Robux? Min. 500", max_length=10)
-    promo = discord.ui.TextInput(label="Kode Promo (opsional)", placeholder="MIPI10 / kosongin aja", required=False, max_length=20)
     async def on_submit(self, interaction: discord.Interaction):
         try:
             jum = int(self.jumlah.value.strip())
             j = "vilog"
             if jum < 500:
                 await interaction.response.send_message("❌ VILOG minimal 500 Robux!", ephemeral=True); return
-            kode = self.promo.value.strip() if self.promo.value else None
-            harga = hitung_harga(j, jum, kode)
-            diskon = hitung_diskon(j, jum, kode)
+            harga = hitung_harga(j, jum)
             pay = load_pay()
             qris_link = pay.get("qris", "")
             guild = interaction.guild
@@ -587,8 +557,7 @@ class OrderVilogModal(discord.ui.Modal, title="📦 ORDER VILOG"):
             ch = await safe_create(lambda: guild.create_text_channel(f"📦┃vilog-{interaction.user.name}", category=kategori, overwrites=overwrites), nama="ticket")
             if not ch:
                 await interaction.response.send_message("❌ Discord lagi error 500, coba order lagi 10 detik!", ephemeral=True); return
-            promo_teks = f"\n**Diskon ({kode.upper()})**\n>  -{format_rupiah(diskon)}\n" if diskon > 0 else ""
-            desc = ("━━━━━━━━━━━━━━━━━━━━━━\n" f"  **HALO {interaction.user.name.upper()}**\n" "━━━━━━━━━━━━━━━━━━━━━━\n\n" "**Username**\n" f">  {self.username.value}\n\n" "**Order**\n" f">  📦 VILOG - {jum} Robux\n" f"{promo_teks}\n" "**Total Bayar**\n" f">  **{format_rupiah(harga)}**\n\n" "━━━━━━━━━━━━━━━━━━━━━━\n" "📸 **SCAN QR DI BAWAH INI BUAT BAYAR**\n" "Kirim bukti pembayaran disini.\n" "Admin akan segera memproses order kamu.\n" "━━━━━━━━━━━━━━━━━━━━━━")
+            desc = ("━━━━━━━━━━━━━━━━━━━━━━\n" f"  **HALO {interaction.user.name.upper()}**\n" "━━━━━━━━━━━━━━━━━━━━━━\n\n" "**Username**\n" f">  {self.username.value}\n\n" "**Order**\n" f">  📦 VILOG - {jum} Robux\n\n" "**Total Bayar**\n" f">  **{format_rupiah(harga)}**\n\n" "━━━━━━━━━━━━━━━━━━━━━━\n" "📸 **SCAN QR DI BAWAH INI BUAT BAYAR**\n" "Kirim bukti pembayaran disini.\n" "Admin akan segera memproses order kamu.\n" "━━━━━━━━━━━━━━━━━━━━━━")
             embed = discord.Embed(title="📦  TICKET VILOG  •  PG STORE V2", description=desc, color=MERAH)
             if qris_link and qris_link.startswith("http"):
                 embed.set_image(url=qris_link)
@@ -645,7 +614,6 @@ class KalkulatorModal(discord.ui.Modal, title="🧮 KALKULATOR ROBUX"):
         super().__init__()
         self.jenis = jenis
     jumlah = discord.ui.TextInput(label="Mau berapa Robux?", placeholder="Contoh: 777", max_length=10)
-    promo = discord.ui.TextInput(label="Kode Promo (opsional)", placeholder="MIPI10 / kosongin aja", required=False, max_length=20)
     async def on_submit(self, interaction: discord.Interaction):
         try:
             jum = int(self.jumlah.value.strip().replace(".", "").replace(",", ""))
@@ -653,12 +621,9 @@ class KalkulatorModal(discord.ui.Modal, title="🧮 KALKULATOR ROBUX"):
                 await interaction.response.send_message("❌ Jumlah harus lebih dari 0!", ephemeral=True); return
             if self.jenis == "vilog" and jum < 500:
                 await interaction.response.send_message("❌ VILOG minimal 500 Robux!", ephemeral=True); return
-            kode = self.promo.value.strip() if self.promo.value else None
-            harga = hitung_harga(self.jenis, jum, kode)
-            diskon = hitung_diskon(self.jenis, jum, kode)
+            harga = hitung_harga(self.jenis, jum)
             rates = load_harga()
             desc = ("━━━━━━━━━━━━━━━━━━━━━━\n" f"  **{self.jenis.upper()}  —  {jum} ROBUX**\n" "━━━━━━━━━━━━━━━━━━━━━━\n\n" f"**Rate**\n>  Rp {rates[self.jenis]} / Robux\n\n" f"**Jumlah**\n>  {jum} Robux\n\n")
-            if diskon > 0: desc += f"**Diskon ({kode.upper()})**\n>  -{format_rupiah(diskon)}\n\n"
             desc += f"**Total Bayar**\n>  **{format_rupiah(harga)}**\n\n" "━━━━━━━━━━━━━━━━━━━━━━\n" "Mau order? Ke <#1576024560724217946> buat order!\n" "━━━━━━━━━━━━━━━━━━━━━━"
             embed = discord.Embed(title="🧮  HASIL HITUNG  •  PG STORE V2", description=desc, color=MERAH)
             embed.set_footer(text="PG STORE V2  •  Project by Mipi Store")
@@ -755,11 +720,6 @@ class AdminModernView(discord.ui.View):
         if not interaction.user.guild_permissions.administrator:
             await interaction.response.send_message("❌ Cuma Admin!", ephemeral=True); return
         await interaction.response.send_message("Ketik `/set_stock visend 100000` untuk set stock!", ephemeral=True)
-    @discord.ui.button(label="🎁 BUAT PROMO", style=discord.ButtonStyle.success, custom_id="admin_buat_promo")
-    async def promo_btn(self, interaction: discord.Interaction, button: discord.ui.Button):
-        if not interaction.user.guild_permissions.administrator:
-            await interaction.response.send_message("❌ Cuma Admin!", ephemeral=True); return
-        await interaction.response.send_message("Ketik `/add_promo MIPI50 50` untuk bikin promo 50%!", ephemeral=True)
     @discord.ui.button(label="📊 DASHBOARD", style=discord.ButtonStyle.secondary, custom_id="admin_dashboard")
     async def dash_btn(self, interaction: discord.Interaction, button: discord.ui.Button):
         if not interaction.user.guild_permissions.administrator:
@@ -789,12 +749,12 @@ async def panel_admin_pay(interaction: discord.Interaction):
         await interaction.channel.send(embed=embed, view=AdminPayView())
     except Exception as e: print(e)
 
-@bot.tree.command(name="panel_admin_modern", description="Kirim Panel Admin Modern - Stock + Promo + Dashboard")
+@bot.tree.command(name="panel_admin_modern", description="Kirim Panel Admin Modern - Stock + Dashboard")
 @app_commands.checks.has_permissions(administrator=True)
 async def panel_admin_modern(interaction: discord.Interaction):
     try:
         await interaction.response.send_message("✅ Panel Admin Modern terkirim!", ephemeral=True)
-        embed = discord.Embed(title="⚙️  PANEL ADMIN MODERN  •  PG STORE V2", description="Atur Stock, Promo & Liat Dashboard disini!\n\n`/set_stock` • `/add_promo` • `/dashboard`", color=BIRU)
+        embed = discord.Embed(title="⚙️  PANEL ADMIN MODERN  •  PG STORE V2", description="Atur Stock & Liat Dashboard disini!\n\n`/set_stock` • `/dashboard`", color=BIRU)
         embed.set_footer(text="PG STORE V2 • Project by Mipi Store")
         await interaction.channel.send(embed=embed, view=AdminModernView())
     except Exception as e: print(e)
