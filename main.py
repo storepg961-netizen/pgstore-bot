@@ -28,10 +28,8 @@ TICKET_CHANNEL_ID = 1576024560724217946
 ORDER_CHANNEL_ID = 1576024677363748956
 TICKET_CATEGORY_ID = 1576023298041585815
 
-# === GAMBAR BARU - UDAH DIGANTI ===
-BANNER_URL = "https://raw.githubusercontent.com/storepg961-netizen/pgstore-bot/main/77d670bb-e57f-11e1-b457-90c6bf2ca26d.jpeg"
-QRIS_URL = "https://raw.githubusercontent.com/storepg961-netizen/pgstore-bot/main/IMG_7682.jpeg"
-# PROJECT BY MIPI STORE - JANGAN DIHAPUS!
+BANNER_URL = "https://raw.githubusercontent.com/storepg961-netizen/pgstore-bot/main/77d670bb-e57f-11e1-b457-90c6bf2ca26d.jpeg?v=cuek2"
+QRIS_URL = "https://raw.githubusercontent.com/storepg961-netizen/pgstore-bot/main/null-20261202-WA0001.jpeg"
 
 async def safe_create(coro_func, nama="channel", retries=3):
     for i in range(retries):
@@ -88,7 +86,6 @@ def load_vouch():
     return {"count": 0}
 def save_vouch(data): save_json(VOUCH_FILE, data)
 
-# === SISTEM BARU MODERN ===
 def load_stock(): return load_json(STOCK_FILE, {"visend": 100000, "vilog": 50000})
 def save_stock(d): save_json(STOCK_FILE, d)
 def load_leader(): return load_json(LEADER_FILE, {})
@@ -117,7 +114,7 @@ def buat_embed_pricelist():
     rates = load_harga()
     stock = load_stock()
     desc = (
-        "### 💎 PG STORE — ROBUX MURAH & AMAN\n"
+        "### 💎 CUEK STORE — ROBUX MURAH & AMAN\n"
         f"> **STOK LIVE:** 📦 VISEND **{stock['visend']:,}** {progress_bar(min(100, stock['visend']//1000))}\n"
         f"> **STOK LIVE:** 📦 VILOG **{stock['vilog']:,}** {progress_bar(min(100, stock['vilog']//1000))}\n\n"
         "📦  **VISEND**  •  Bebas Berapa Pun\n"
@@ -133,10 +130,10 @@ def buat_embed_pricelist():
         f">  5.000 ─ {format_rupiah(5000 * rates['vilog'])}  •  10.000 ─ {format_rupiah(10000 * rates['vilog'])}\n\n"
         "🧮 Klik kalkulator di bawah!"
     )
-    embed = discord.Embed(title="📋  PRICELIST  •  PG STORE V2", description=desc, color=MERAH)
+    embed = discord.Embed(title="📋  PRICELIST  •  CUEK STORE V2", description=desc, color=MERAH)
     embed.set_image(url=BANNER_URL)
     embed.set_thumbnail(url=BANNER_URL)
-    embed.set_footer(text="PG STORE V2  •  Project by Mipi Store")
+    embed.set_footer(text="CUEK STORE V2  •  Project by Mipi Store")
     embed.timestamp = datetime.now()
     return embed
 
@@ -152,10 +149,10 @@ def buat_embed_pay():
         "⚠️ Pastikan nominal sesuai\n"
         "⚠️ Kirim bukti ke ticket setelah bayar"
     )
-    embed = discord.Embed(title="💳  PEMBAYARAN  •  PG STORE V2", description=desc, color=HIJAU)
+    embed = discord.Embed(title="💳  PEMBAYARAN  •  CUEK STORE V2", description=desc, color=HIJAU)
     if data['qris'] and data['qris'].startswith("http"):
         embed.set_image(url=data['qris'])
-    embed.set_footer(text="PG STORE V2  •  QRIS atas nama CUAK STORE  •  Project by Mipi Store")
+    embed.set_footer(text="CUEK STORE V2  •  QRIS atas nama CUEK STORE  •  Project by Mipi Store")
     embed.timestamp = datetime.now()
     return embed
 
@@ -169,22 +166,22 @@ def buat_embed_vouch(ticket_id, nominal, seller, buyer, handled, paket, rating=0
         f"📅 **Tanggal:**\n{tanggal}\n\n"
         f"💬 **Ulasan & Review:**\n\"{komentar}\""
     )
-    embed = discord.Embed(title="⭐  TESTIMONI PEMBELI — PG STORE", description=desc, color=MERAH)
+    embed = discord.Embed(title="⭐  TESTIMONI PEMBELI — CUEK STORE", description=desc, color=MERAH)
     if buyer_avatar:
         embed.set_thumbnail(url=buyer_avatar)
-        embed.set_author(name=buyer_name or "Pembeli PG STORE", icon_url=buyer_avatar)
+        embed.set_author(name=buyer_name or "Pembeli CUEK STORE", icon_url=buyer_avatar)
     else:
         embed.set_thumbnail(url=BANNER_URL)
-    embed.set_footer(text=f"PG STORE  •  Vouch #{ticket_id}  •  Project by Mipi Store")
+    embed.set_footer(text=f"CUEK STORE  •  Vouch #{ticket_id}  •  Project by Mipi Store")
     return embed
 
 ROLES = [
-    ("👑 OWNER | PG STORE", MERAH, discord.Permissions(administrator=True)),
-    ("🛡️ CO-OWNER | PG STORE", MAROON, discord.Permissions(administrator=True)),
-    ("💎 ADMIN | PG STORE", MERAH_GELAP, discord.Permissions(manage_channels=True, manage_messages=True, kick_members=True)),
-    ("✨ STAFF | PG STORE", ROSE, discord.Permissions(manage_messages=True)),
-    ("👑 VIP BUYER | PG STORE", EMAS, discord.Permissions(send_messages=True)),
-    ("🤍 MEMBER | PG STORE", PUTIH, discord.Permissions(send_messages=True)),
+    ("👑 OWNER | CUEK STORE", MERAH, discord.Permissions(administrator=True)),
+    ("🛡️ CO-OWNER | CUEK STORE", MAROON, discord.Permissions(administrator=True)),
+    ("💎 ADMIN | CUEK STORE", MERAH_GELAP, discord.Permissions(manage_channels=True, manage_messages=True, kick_members=True)),
+    ("✨ STAFF | CUEK STORE", ROSE, discord.Permissions(manage_messages=True)),
+    ("👑 VIP BUYER | CUEK STORE", EMAS, discord.Permissions(send_messages=True)),
+    ("🤍 MEMBER | CUEK STORE", PUTIH, discord.Permissions(send_messages=True)),
 ]
 
 @bot.event
@@ -199,7 +196,7 @@ async def on_ready():
         bot.add_view(AdminPayView())
         bot.add_view(AdminModernView())
         await bot.tree.sync()
-        print(f"LOGIN {bot.user} - PG STORE V2 AKTIF! Project by Mipi Store")
+        print(f"LOGIN {bot.user} - CUEK STORE V2 AKTIF! Project by Mipi Store")
     except Exception as e:
         print(f"on_ready error: {e}")
 
@@ -231,7 +228,6 @@ async def fix_izin(interaction: discord.Interaction):
     except Exception as e:
         await interaction.followup.send(f"❌ Error: {e}", ephemeral=True)
 
-# === COMMAND MODERN BARU ===
 @bot.tree.command(name="set_stock", description="Set stock robux (Admin)")
 @app_commands.describe(jenis="visend / vilog", jumlah="Jumlah stock baru")
 @app_commands.checks.has_permissions(administrator=True)
@@ -239,13 +235,13 @@ async def set_stock(interaction: discord.Interaction, jenis: str, jumlah: int):
     s = load_stock(); s[jenis.lower()] = jumlah; save_stock(s)
     await interaction.response.send_message(f"✅ Stock **{jenis.upper()}** jadi **{jumlah:,} Robux**!", ephemeral=True)
 
-@bot.tree.command(name="top_buyer", description="Liat Top Buyer PG STORE")
+@bot.tree.command(name="top_buyer", description="Liat Top Buyer CUEK STORE")
 async def top_buyer(interaction: discord.Interaction):
     leader = load_leader()
     if not leader:
         await interaction.response.send_message("🏆 Belum ada Top Buyer! Jadilah yang pertama!", ephemeral=True); return
     sorted_leader = sorted(leader.items(), key=lambda x: x[1], reverse=True)[:5]
-    teks = "🏆 **TOP 5 BUYER PG STORE**\n\n"
+    teks = "🏆 **TOP 5 BUYER CUEK STORE**\n\n"
     for i, (uid, total) in enumerate(sorted_leader, 1):
         teks += f"{i}. <@{uid}> — **{format_rupiah(total)}**\n"
     await interaction.response.send_message(teks, ephemeral=True)
@@ -255,12 +251,12 @@ async def top_buyer(interaction: discord.Interaction):
 async def dashboard(interaction: discord.Interaction):
     stock = load_stock(); leader = load_leader(); v = load_vouch()
     total_omset = sum(leader.values())
-    desc = f"### 📊 DASHBOARD PG STORE V2\n> **Total Omset:** {format_rupiah(total_omset)}\n> **Total Vouch:** {v['count']} vouch\n> **Total Buyer:** {len(leader)} orang\n> **Stock VISEND:** {stock['visend']:,} Robux\n> **Stock VILOG:** {stock['vilog']:,} Robux"
-    embed = discord.Embed(title="📊 DASHBOARD • PG STORE", description=desc, color=BIRU)
-    embed.set_footer(text="PG STORE V2 • Project by Mipi Store")
+    desc = f"### 📊 DASHBOARD CUEK STORE V2\n> **Total Omset:** {format_rupiah(total_omset)}\n> **Total Vouch:** {v['count']} vouch\n> **Total Buyer:** {len(leader)} orang\n> **Stock VISEND:** {stock['visend']:,} Robux\n> **Stock VILOG:** {stock['vilog']:,} Robux"
+    embed = discord.Embed(title="📊 DASHBOARD • CUEK STORE", description=desc, color=BIRU)
+    embed.set_footer(text="CUEK STORE V2 • Project by Mipi Store")
     await interaction.response.send_message(embed=embed, ephemeral=True)
 
-@bot.tree.command(name="setup", description="Setup Full PG STORE")
+@bot.tree.command(name="setup", description="Setup Full CUEK STORE")
 @app_commands.checks.has_permissions(administrator=True)
 async def setup(interaction: discord.Interaction):
     await interaction.response.defer(ephemeral=True)
@@ -274,13 +270,13 @@ async def setup(interaction: discord.Interaction):
                 role = await safe_create(lambda n=name, c=color, p=perm: guild.create_role(name=n, colour=discord.Colour(c), permissions=p, hoist=True), nama=f"Role {name}")
             if role: created[name] = role
             await asyncio.sleep(0.3)
-        member_role = created.get("🤍 MEMBER | PG STORE")
-        admin_role = created.get("💎 ADMIN | PG STORE")
-        staff_role = created.get("✨ STAFF | PG STORE")
+        member_role = created.get("🤍 MEMBER | CUEK STORE")
+        admin_role = created.get("💎 ADMIN | CUEK STORE")
+        staff_role = created.get("✨ STAFF | CUEK STORE")
         if not member_role:
             await interaction.followup.send("❌ Gagal bikin role! Coba /setup lagi 1 menit!", ephemeral=True)
             return
-        for cat_name in ["🔴 PG STORE", "PG STORE"]:
+        for cat_name in ["🔴 CUEK STORE", "CUEK STORE"]:
             old_cat = discord.utils.get(guild.categories, name=cat_name)
             if old_cat:
                 for ch in list(old_cat.channels):
@@ -314,7 +310,7 @@ async def setup(interaction: discord.Interaction):
         await buat_text(cat1, "📚┃rules", all_read)
         await buat_text(cat1, "📣┃announcement", all_read)
         await buat_text(cat1, "🛫┃goodbye", all_read)
-        cat2 = await buat_kategori("⊱ ────── { PG STORE AREA } ────── ⊰")
+        cat2 = await buat_kategori("⊱ ────── { CUEK STORE AREA } ────── ⊰")
         await buat_text(cat2, "💸┃list-harga", member_only)
         await buat_text(cat2, "💳┃pembayaran-pay", member_only)
         await buat_text(cat2, "⭐┃testimoni", member_only)
@@ -367,18 +363,18 @@ async def hitung(interaction: discord.Interaction, jenis: str, jumlah: int):
             "Klik 🎫 di #open • ticket buat order!\n"
             "━━━━━━━━━━━━━━━━━━━━━━"
         )
-        embed = discord.Embed(title="🧮  HITUNG HARGA  •  PG STORE", description=desc, color=MERAH)
-        embed.set_footer(text="PG STORE  •  Project by Mipi Store")
+        embed = discord.Embed(title="🧮  HITUNG HARGA  •  CUEK STORE", description=desc, color=MERAH)
+        embed.set_footer(text="CUEK STORE  •  Project by Mipi Store")
         await interaction.response.send_message(embed=embed)
     except Exception as e:
         print(f"hitung error: {e}")
 
 class VerifyView(discord.ui.View):
     def __init__(self): super().__init__(timeout=None)
-    @discord.ui.button(label="✅  VERIFIKASI", style=discord.ButtonStyle.danger, custom_id="verify_pg")
+    @discord.ui.button(label="✅  VERIFIKASI", style=discord.ButtonStyle.danger, custom_id="verify_cuek")
     async def verify(self, interaction: discord.Interaction, button: discord.ui.Button):
         try:
-            role = discord.utils.get(interaction.guild.roles, name="🤍 MEMBER | PG STORE")
+            role = discord.utils.get(interaction.guild.roles, name="🤍 MEMBER | CUEK STORE")
             if not role:
                 await interaction.response.send_message("❌ Role Member belum ada! Admin /setup dulu!", ephemeral=True); return
             if role in interaction.user.roles:
@@ -458,8 +454,8 @@ class SelesaiOrderView(discord.ui.View):
         try:
             buyer = interaction.guild.get_member(self.buyer_id)
             mention = buyer.mention if buyer else "Buyer"
-            embed = discord.Embed(title="🔄  ROBUX LAGI DIPROSES  •  PG STORE", description=f"Halo {mention}!\n\nRobux kamu **{self.paket}** lagi diproses sama admin {interaction.user.mention} ya!\n\nMohon tunggu, robux nya belum masuk, lagi di proses 🙏\n\n**Total:** {format_rupiah(self.nominal)}", color=EMAS)
-            embed.set_footer(text="PG STORE  •  Project by Mipi Store")
+            embed = discord.Embed(title="🔄  ROBUX LAGI DIPROSES  •  CUEK STORE", description=f"Halo {mention}!\n\nRobux kamu **{self.paket}** lagi diproses sama admin {interaction.user.mention} ya!\n\nMohon tunggu, robux nya belum masuk, lagi di proses 🙏\n\n**Total:** {format_rupiah(self.nominal)}", color=EMAS)
+            embed.set_footer(text="CUEK STORE  •  Project by Mipi Store")
             await interaction.response.send_message(embed=embed)
         except Exception as e:
             print(f"proses error: {e}")
@@ -480,12 +476,12 @@ class SelesaiOrderView(discord.ui.View):
                     save_stock(st)
                     add_leader(self.buyer_id, self.nominal)
                 except: pass
-                embed_done = discord.Embed(title="✅  ROBUX SUDAH MASUK!  •  PG STORE", description=f"Halo {buyer.mention}!\n\nRobux kamu **{self.paket}** sudah masuk ke akun kamu! 🎉\n\nSilahkan cek akun Roblox kamu sekarang!\n\n**Total:** {format_rupiah(self.nominal)}", color=EMAS)
-                embed_done.set_footer(text="PG STORE  •  Project by Mipi Store")
+                embed_done = discord.Embed(title="✅  ROBUX SUDAH MASUK!  •  CUEK STORE", description=f"Halo {buyer.mention}!\n\nRobux kamu **{self.paket}** sudah masuk ke akun kamu! 🎉\n\nSilahkan cek akun Roblox kamu sekarang!\n\n**Total:** {format_rupiah(self.nominal)}", color=EMAS)
+                embed_done.set_footer(text="CUEK STORE  •  Project by Mipi Store")
                 await interaction.channel.send(embed=embed_done)
                 desc_dm = ("━━━━━━━━━━━━━━━━━━━━━━\n" f"  **HALO {buyer.name.upper()}!**\n" "━━━━━━━━━━━━━━━━━━━━━━\n\n" "Robux kamu sudah masuk! 🎉\n\n" "**Paket**\n" f">  {self.paket}\n\n" "**Total**\n" f">  {format_rupiah(self.nominal)}\n\n" "━━━━━━━━━━━━━━━━━━━━━━\n" "Boleh minta tolong kasih rating?\n" "Rating kamu sangat berarti buat toko ini ⭐\n" "━━━━━━━━━━━━━━━━━━━━━━")
-                embed_dm = discord.Embed(title="🎉  ORDER SELESAI  •  PG STORE", description=desc_dm, color=EMAS)
-                embed_dm.set_footer(text="PG STORE  •  Project by Mipi Store")
+                embed_dm = discord.Embed(title="🎉  ORDER SELESAI  •  CUEK STORE", description=desc_dm, color=EMAS)
+                embed_dm.set_footer(text="CUEK STORE  •  Project by Mipi Store")
                 await buyer.send(embed=embed_dm, view=RatingDMView(self.buyer_id, self.nominal, self.paket, interaction.user.mention))
                 await interaction.response.send_message(f"✅ DONE! Robux udah masuk, DM Vouch udah dikirim ke {buyer.mention}! Ticket auto ke-close 5 detik lagi...", ephemeral=True)
                 await asyncio.sleep(5)
@@ -494,7 +490,7 @@ class SelesaiOrderView(discord.ui.View):
                 await interaction.response.send_message("❌ DM buyer ke-lock! Suruh dia buka DM dulu!", ephemeral=True)
         except Exception as e:
             print(f"selesai error: {e}")
-    @discord.ui.button(label="🔒  CLOSE", style=discord.ButtonStyle.secondary, custom_id="close_ticket_pg2")
+    @discord.ui.button(label="🔒  CLOSE", style=discord.ButtonStyle.secondary, custom_id="close_ticket_cuek2")
     async def close(self, interaction: discord.Interaction, button: discord.ui.Button):
         if not self.is_admin(interaction):
             await interaction.response.send_message("❌ Cuma Admin yang bisa nutup ticket!", ephemeral=True); return
@@ -522,16 +518,16 @@ class OrderVisendModal(discord.ui.Modal, title="📦 ORDER VISEND"):
             if not ch:
                 await interaction.response.send_message("❌ Discord lagi error 500, coba order lagi 10 detik!", ephemeral=True); return
             desc = ("━━━━━━━━━━━━━━━━━━━━━━\n" f"  **HALO {interaction.user.name.upper()}**\n" "━━━━━━━━━━━━━━━━━━━━━━\n\n" "**Username**\n" f">  {self.username.value}\n\n" "**Nickname**\n" f">  {self.nickname.value}\n\n" "**Order**\n" f">  📦 VISEND - {jum} Robux\n\n" "**Total Bayar**\n" f">  **{format_rupiah(harga)}**\n\n" "━━━━━━━━━━━━━━━━━━━━━━\n" "📸 **SCAN QR DI BAWAH INI BUAT BAYAR**\n" "Kirim bukti pembayaran disini.\n" "Admin akan segera memproses order kamu.\n" "━━━━━━━━━━━━━━━━━━━━━━")
-            embed = discord.Embed(title="📦  TICKET VISEND  •  PG STORE V2", description=desc, color=MERAH)
+            embed = discord.Embed(title="📦  TICKET VISEND  •  CUEK STORE V2", description=desc, color=MERAH)
             if qris_link and qris_link.startswith("http"):
                 embed.set_image(url=qris_link)
-            embed.set_footer(text="PG STORE V2  •  Project by Mipi Store")
+            embed.set_footer(text="CUEK STORE V2  •  Project by Mipi Store")
             await ch.send(embed=embed, view=SelesaiOrderView(interaction.user.id, harga, f"VISEND - {jum} Robux"))
             try:
                 order_ch = guild.get_channel(ORDER_CHANNEL_ID)
                 if order_ch:
                     notif = discord.Embed(title="🛒  ORDER BARU MASUK!  •  VISEND", description=f"**Buyer:** {interaction.user.mention}\n**Username:** {self.username.value}\n**Nickname:** {self.nickname.value}\n**Order:** {jum} Robux\n**Total:** **{format_rupiah(harga)}**\n**Ticket:** {ch.mention}", color=MERAH)
-                    notif.set_footer(text="PG STORE • Project by Mipi Store • Cek ticket nya sekarang!")
+                    notif.set_footer(text="CUEK STORE • Project by Mipi Store • Cek ticket nya sekarang!")
                     await order_ch.send(embed=notif)
             except Exception as e: print(f"notif order error: {e}")
             await interaction.response.send_message(f"✅ Ticket VISEND dibuat: {ch.mention}\n**Total: {format_rupiah(harga)}**", ephemeral=True)
@@ -558,17 +554,17 @@ class OrderVilogModal(discord.ui.Modal, title="📦 ORDER VILOG"):
             if not ch:
                 await interaction.response.send_message("❌ Discord lagi error 500, coba order lagi 10 detik!", ephemeral=True); return
             desc = ("━━━━━━━━━━━━━━━━━━━━━━\n" f"  **HALO {interaction.user.name.upper()}**\n" "━━━━━━━━━━━━━━━━━━━━━━\n\n" "**Username**\n" f">  {self.username.value}\n\n" "**Order**\n" f">  📦 VILOG - {jum} Robux\n\n" "**Total Bayar**\n" f">  **{format_rupiah(harga)}**\n\n" "━━━━━━━━━━━━━━━━━━━━━━\n" "📸 **SCAN QR DI BAWAH INI BUAT BAYAR**\n" "Kirim bukti pembayaran disini.\n" "Admin akan segera memproses order kamu.\n" "━━━━━━━━━━━━━━━━━━━━━━")
-            embed = discord.Embed(title="📦  TICKET VILOG  •  PG STORE V2", description=desc, color=MERAH)
+            embed = discord.Embed(title="📦  TICKET VILOG  •  CUEK STORE V2", description=desc, color=MERAH)
             if qris_link and qris_link.startswith("http"):
                 embed.set_image(url=qris_link)
-            embed.set_footer(text="PG STORE V2  •  Project by Mipi Store")
+            embed.set_footer(text="CUEK STORE V2  •  Project by Mipi Store")
             await ch.send(embed=embed, view=SelesaiOrderView(interaction.user.id, harga, f"VILOG - {jum} Robux"))
             await ch.send("━━━━━━━━━━━━━━━━━━━━━━\n⚠️  **KHUSUS VILOG - BACA DULU!**\n━━━━━━━━━━━━━━━━━━━━━━\n\n" f"Halo {interaction.user.mention}!\n\n" "Karena kamu order **VILOG**, admin perlu login ke akun kamu.\n\n" "**CARA AMAN NYA:**\n" "1. Jangan kirim password asli kamu disini!\n" "2. Ganti dulu ke password sementara\n" "3. Kirim password sementara itu ke admin yang handle ticket ini (via DM / chat sini)\n" "4. Setelah order selesai, langsung ganti lagi password kamu ke yang asli!\n\n" "━━━━━━━━━━━━━━━━━━━━━━\n" "Admin yang handle, silahkan chat buyer nya untuk minta password sementara!\n" "━━━━━━━━━━━━━━━━━━━━━━")
             try:
                 order_ch = guild.get_channel(ORDER_CHANNEL_ID)
                 if order_ch:
                     notif = discord.Embed(title="🛒  ORDER BARU MASUK!  •  VILOG", description=f"**Buyer:** {interaction.user.mention}\n**Username:** {self.username.value}\n**Order:** {jum} Robux\n**Total:** **{format_rupiah(harga)}**\n**Ticket:** {ch.mention}", color=MERAH)
-                    notif.set_footer(text="PG STORE • Project by Mipi Store • Minta password sementara via DM / chat ticket!")
+                    notif.set_footer(text="CUEK STORE • Project by Mipi Store • Minta password sementara via DM / chat ticket!")
                     await order_ch.send(embed=notif)
             except Exception as e: print(f"notif order error: {e}")
             await interaction.response.send_message(f"✅ Ticket VILOG dibuat: {ch.mention}\n**Total: {format_rupiah(harga)}**\n⚠️ Cek pesan password di dalam ticket ya!", ephemeral=True)
@@ -578,7 +574,7 @@ class OrderVilogModal(discord.ui.Modal, title="📦 ORDER VILOG"):
 
 class TicketVisendView(discord.ui.View):
     def __init__(self): super().__init__(timeout=None)
-    @discord.ui.button(label="📦  BUAT TICKET VISEND", style=discord.ButtonStyle.danger, custom_id="ticket_pg_visend_only")
+    @discord.ui.button(label="📦  BUAT TICKET VISEND", style=discord.ButtonStyle.danger, custom_id="ticket_cuek_visend_only")
     async def ticket_visend(self, interaction: discord.Interaction, button: discord.ui.Button):
         if interaction.channel.id != TICKET_CHANNEL_ID:
             await interaction.response.send_message("❌ Order cuma di <#1576024560724217946> aja!", ephemeral=True); return
@@ -587,7 +583,7 @@ class TicketVisendView(discord.ui.View):
 
 class TicketVilogView(discord.ui.View):
     def __init__(self): super().__init__(timeout=None)
-    @discord.ui.button(label="📦  BUAT TICKET VILOG", style=discord.ButtonStyle.primary, custom_id="ticket_pg_vilog_only")
+    @discord.ui.button(label="📦  BUAT TICKET VILOG", style=discord.ButtonStyle.primary, custom_id="ticket_cuek_vilog_only")
     async def ticket_vilog(self, interaction: discord.Interaction, button: discord.ui.Button):
         if interaction.channel.id != TICKET_CHANNEL_ID:
             await interaction.response.send_message("❌ Order cuma di <#1576024560724217946> aja!", ephemeral=True); return
@@ -625,8 +621,8 @@ class KalkulatorModal(discord.ui.Modal, title="🧮 KALKULATOR ROBUX"):
             rates = load_harga()
             desc = ("━━━━━━━━━━━━━━━━━━━━━━\n" f"  **{self.jenis.upper()}  —  {jum} ROBUX**\n" "━━━━━━━━━━━━━━━━━━━━━━\n\n" f"**Rate**\n>  Rp {rates[self.jenis]} / Robux\n\n" f"**Jumlah**\n>  {jum} Robux\n\n")
             desc += f"**Total Bayar**\n>  **{format_rupiah(harga)}**\n\n" "━━━━━━━━━━━━━━━━━━━━━━\n" "Mau order? Ke <#1576024560724217946> buat order!\n" "━━━━━━━━━━━━━━━━━━━━━━"
-            embed = discord.Embed(title="🧮  HASIL HITUNG  •  PG STORE V2", description=desc, color=MERAH)
-            embed.set_footer(text="PG STORE V2  •  Project by Mipi Store")
+            embed = discord.Embed(title="🧮  HASIL HITUNG  •  CUEK STORE V2", description=desc, color=MERAH)
+            embed.set_footer(text="CUEK STORE V2  •  Project by Mipi Store")
             await interaction.response.send_message(embed=embed, ephemeral=True)
         except ValueError:
             await interaction.response.send_message("❌ Harus angka! Contoh: 777", ephemeral=True)
@@ -734,7 +730,7 @@ async def panel_admin_harga(interaction: discord.Interaction):
         await interaction.response.send_message("✅ Panel Admin Harga terkirim!", ephemeral=True)
         desc = "━━━━━━━━━━━━━━━━━━━━━━\n  **PANEL ADMIN — NGATUR RATE**\n━━━━━━━━━━━━━━━━━━━━━━\n\nKlik tombol dibawah buat ngatur rate!\nRate berubah = semua harga otomatis berubah!\n\n━━━━━━━━━━━━━━━━━━━━━━"
         embed = discord.Embed(title="⚙️  PANEL ADMIN  •  HARGA", description=desc, color=MERAH)
-        embed.set_footer(text="PG STORE  •  Project by Mipi Store")
+        embed.set_footer(text="CUEK STORE  •  Project by Mipi Store")
         await interaction.channel.send(embed=embed, view=AdminHargaView())
     except Exception as e: print(e)
 
@@ -745,7 +741,7 @@ async def panel_admin_pay(interaction: discord.Interaction):
         await interaction.response.send_message("✅ Panel Admin Pay terkirim!", ephemeral=True)
         desc = "━━━━━━━━━━━━━━━━━━━━━━\n  **PANEL ADMIN — NGATUR PAY**\n━━━━━━━━━━━━━━━━━━━━━━\n\nAtur teks & QRIS pembayaran disini.\n**QRIS ONLY!**\n\n━━━━━━━━━━━━━━━━━━━━━━"
         embed = discord.Embed(title="⚙️  PANEL ADMIN  •  PAY", description=desc, color=MERAH)
-        embed.set_footer(text="PG STORE  •  Project by Mipi Store")
+        embed.set_footer(text="CUEK STORE  •  Project by Mipi Store")
         await interaction.channel.send(embed=embed, view=AdminPayView())
     except Exception as e: print(e)
 
@@ -754,8 +750,8 @@ async def panel_admin_pay(interaction: discord.Interaction):
 async def panel_admin_modern(interaction: discord.Interaction):
     try:
         await interaction.response.send_message("✅ Panel Admin Modern terkirim!", ephemeral=True)
-        embed = discord.Embed(title="⚙️  PANEL ADMIN MODERN  •  PG STORE V2", description="Atur Stock & Liat Dashboard disini!\n\n`/set_stock` • `/dashboard`", color=BIRU)
-        embed.set_footer(text="PG STORE V2 • Project by Mipi Store")
+        embed = discord.Embed(title="⚙️  PANEL ADMIN MODERN  •  CUEK STORE V2", description="Atur Stock & Liat Dashboard disini!\n\n`/set_stock` • `/dashboard`", color=BIRU)
+        embed.set_footer(text="CUEK STORE V2 • Project by Mipi Store")
         await interaction.channel.send(embed=embed, view=AdminModernView())
     except Exception as e: print(e)
 
@@ -777,10 +773,10 @@ async def panel_pay(interaction: discord.Interaction):
 async def panel_verifikasi(interaction: discord.Interaction):
     try:
         await interaction.response.send_message("✅ Panel Verifikasi terkirim!", ephemeral=True)
-        desc = ("━━━━━━━━━━━━━━━━━━━━━━\n" "  **SELAMAT DATANG DI PG STORE**\n" "━━━━━━━━━━━━━━━━━━━━━━\n\n" "Halo, selamat datang! 👋\n\n" "Silahkan verifikasi dulu\n" "untuk membuka semua channel toko.\n\n" "━━━━━━━━━━━━━━━━━━━━━━\n" "Klik tombol di bawah ini ⬇️\n" "━━━━━━━━━━━━━━━━━━━━━━")
-        embed = discord.Embed(title="✅  VERIFIKASI  •  PG STORE", description=desc, color=MERAH)
+        desc = ("━━━━━━━━━━━━━━━━━━━━━━\n" "  **SELAMAT DATANG DI CUEK STORE**\n" "━━━━━━━━━━━━━━━━━━━━━━\n\n" "Halo, selamat datang! 👋\n\n" "Silahkan verifikasi dulu\n" "untuk membuka semua channel toko.\n\n" "━━━━━━━━━━━━━━━━━━━━━━\n" "Klik tombol di bawah ini ⬇️\n" "━━━━━━━━━━━━━━━━━━━━━━")
+        embed = discord.Embed(title="✅  VERIFIKASI  •  CUEK STORE", description=desc, color=MERAH)
         embed.set_image(url=BANNER_URL)
-        embed.set_footer(text="PG STORE  •  Project by Mipi Store")
+        embed.set_footer(text="CUEK STORE  •  Project by Mipi Store")
         await interaction.channel.send(embed=embed, view=VerifyView())
     except Exception as e: print(e)
 
@@ -789,9 +785,9 @@ async def panel_ticket(interaction: discord.Interaction):
     if interaction.channel.id != TICKET_CHANNEL_ID:
         await interaction.response.send_message("❌ Panel ticket khusus di <#1576024560724217946> aja lek!", ephemeral=True); return
     try:
-        await interaction.response.send_message("✅ Panel Ticket PG STORE terkirim!", ephemeral=True)
-        desc = ("**Order Here!**\n\n" "Selamat datang di layanan pemesanan\n" "PG STORE 🎉! Gunakan fitur ini untuk\n" "melakukan pemesanan atau bertanya seputar\n" "produk kami.\n\n" "📋 **CARA MEMBUKA TICKET**\n" "1. Klik tombol di bawah ini.\n" "2. Isi form Pesanan Robux.\n" "3. Channel privat baru akan muncul untuk\n" "kamu.")
-        embed = discord.Embed(title="🎫 PG STORE Ticket", description=desc, color=MERAH)
+        await interaction.response.send_message("✅ Panel Ticket CUEK STORE terkirim!", ephemeral=True)
+        desc = ("**Order Here!**\n\n" "Selamat datang di layanan pemesanan\n" "CUEK STORE 🎉! Gunakan fitur ini untuk\n" "melakukan pemesanan atau bertanya seputar\n" "produk kami.\n\n" "📋 **CARA MEMBUKA TICKET**\n" "1. Klik tombol di bawah ini.\n" "2. Isi form Pesanan Robux.\n" "3. Channel privat baru akan muncul untuk\n" "kamu.")
+        embed = discord.Embed(title="🎫 CUEK STORE Ticket", description=desc, color=MERAH)
         embed.set_image(url=BANNER_URL)
         embed.set_footer(text="Project by Mipi Store")
         await interaction.channel.send(embed=embed, view=TicketGabungView())
@@ -804,9 +800,9 @@ async def panel_ticket_visend(interaction: discord.Interaction):
     try:
         await interaction.response.send_message("✅ Panel Ticket VISEND terkirim!", ephemeral=True)
         desc = ("━━━━━━━━━━━━━━━━━━━━━━\n" "  **MAU ORDER VISEND?**\n" "━━━━━━━━━━━━━━━━━━━━━━\n\n" "📦  **VISEND**\n" ">  Rate Murah • Proses Cepat\n" ">  Mau berapa pun bisa\n" ">  Tanpa minimal order\n\n" "━━━━━━━━━━━━━━━━━━━━━━\n" "Klik tombol di bawah buat buat ticket ⬇️\n" "━━━━━━━━━━━━━━━━━━━━━━")
-        embed = discord.Embed(title="🎫  TICKET VISEND  •  PG STORE", description=desc, color=MERAH)
+        embed = discord.Embed(title="🎫  TICKET VISEND  •  CUEK STORE", description=desc, color=MERAH)
         embed.set_image(url=BANNER_URL)
-        embed.set_footer(text="PG STORE  •  Project by Mipi Store")
+        embed.set_footer(text="CUEK STORE  •  Project by Mipi Store")
         await interaction.channel.send(embed=embed, view=TicketVisendView())
     except Exception as e: print(e)
 
@@ -817,9 +813,9 @@ async def panel_ticket_vilog(interaction: discord.Interaction):
     try:
         await interaction.response.send_message("✅ Panel Ticket VILOG terkirim!", ephemeral=True)
         desc = ("━━━━━━━━━━━━━━━━━━━━━━\n" "  **MAU ORDER VILOG?**\n" "━━━━━━━━━━━━━━━━━━━━━━\n\n" "📦  **VILOG**\n" ">  Via Login • Aman\n" ">  Minimal 500 Robux\n" ">  Proses Cepat\n\n" "━━━━━━━━━━━━━━━━━━━━━━\n" "Klik tombol di bawah buat buat ticket ⬇️\n" "━━━━━━━━━━━━━━━━━━━━━━")
-        embed = discord.Embed(title="🎫  TICKET VILOG  •  PG STORE", description=desc, color=MERAH)
+        embed = discord.Embed(title="🎫  TICKET VILOG  •  CUEK STORE", description=desc, color=MERAH)
         embed.set_image(url=BANNER_URL)
-        embed.set_footer(text="PG STORE  •  Project by Mipi Store")
+        embed.set_footer(text="CUEK STORE  •  Project by Mipi Store")
         await interaction.channel.send(embed=embed, view=TicketVilogView())
     except Exception as e: print(e)
 
@@ -827,10 +823,10 @@ async def panel_ticket_vilog(interaction: discord.Interaction):
 async def panel_log(interaction: discord.Interaction):
     try:
         await interaction.response.send_message("✅ Panel Log terkirim!", ephemeral=True)
-        desc = ("━━━━━━━━━━━━━━━━━━━━━━\n" "  **LOG ORDER — PG STORE**\n" "━━━━━━━━━━━━━━━━━━━━━━\n\n" "Semua order yang berhasil\n" "akan dicatat disini secara otomatis.\n\n" "📦  Visend  •  Vilog\n" "✅  Terbukti Aman & Terpercaya\n\n" "━━━━━━━━━━━━━━━━━━━━━━\n" "Terima kasih sudah order di PG STORE!\n" "━━━━━━━━━━━━━━━━━━━━━━")
-        embed = discord.Embed(title="📝  LOG ORDER  •  PG STORE", description=desc, color=MERAH)
+        desc = ("━━━━━━━━━━━━━━━━━━━━━━\n" "  **LOG ORDER — CUEK STORE**\n" "━━━━━━━━━━━━━━━━━━━━━━\n\n" "Semua order yang berhasil\n" "akan dicatat disini secara otomatis.\n\n" "📦  Visend  •  Vilog\n" "✅  Terbukti Aman & Terpercaya\n\n" "━━━━━━━━━━━━━━━━━━━━━━\n" "Terima kasih sudah order di CUEK STORE!\n" "━━━━━━━━━━━━━━━━━━━━━━")
+        embed = discord.Embed(title="📝  LOG ORDER  •  CUEK STORE", description=desc, color=MERAH)
         embed.set_image(url=BANNER_URL)
-        embed.set_footer(text="PG STORE  •  Project by Mipi Store")
+        embed.set_footer(text="CUEK STORE  •  Project by Mipi Store")
         await interaction.channel.send(embed=embed)
     except Exception as e: print(e)
 
